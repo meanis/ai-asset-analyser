@@ -19,7 +19,7 @@ import kotlin.test.assertTrue
 class SummaryServiceTest {
 
 	@Test
-	fun `dedupes and orders articles newest first before summarizing`() = runTest {
+	fun `deduplicates and orders articles newest first before summarizing`() = runTest {
 		val newest = article("a2", daysOld = 0)
 		val oldest = article("a1", daysOld = 5)
 		val duplicateOfOldest = article("a1", daysOld = 5)
