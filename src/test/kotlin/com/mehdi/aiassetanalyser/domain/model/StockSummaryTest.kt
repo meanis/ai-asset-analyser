@@ -8,7 +8,7 @@ class StockSummaryTest {
 	@Test
 	fun `summary status defaults to ok`() {
 		val summary = StockSummary(
-			ticker = "ACME",
+			ticker = Ticker.of("ACME"),
 			overallSentiment = Sentiment.POSITIVE,
 			takeaways = listOf(Takeaway("Strong quarter", listOf(ArticleId("a1")))),
 			riskNote = "Guidance was not raised.",

@@ -7,6 +7,7 @@ import com.mehdi.aiassetanalyser.domain.model.Sentiment
 import com.mehdi.aiassetanalyser.domain.model.StockSummary
 import com.mehdi.aiassetanalyser.domain.model.SummaryStatus
 import com.mehdi.aiassetanalyser.domain.model.Takeaway
+import com.mehdi.aiassetanalyser.domain.model.Ticker
 import com.mehdi.aiassetanalyser.domain.port.NewsProvider
 import com.mehdi.aiassetanalyser.domain.port.Summarizer
 import kotlinx.coroutines.test.runTest
@@ -24,10 +25,10 @@ class SummaryServiceTest {
 		val newest = article("a2", daysOld = 0)
 		val oldest = article("a1", daysOld = 5)
 		val duplicateOfOldest = article("a1", daysOld = 5)
-		val summarizer = StubSummarizer(stubResponse("ACME", listOf(oldest, newest)))
+		val summarizer = StubSummarizer(stubResponse(ACME, listOf(oldest, newest)))
 		val service = SummaryService(FakeNewsProvider(listOf(oldest, newest, duplicateOfOldest)), summarizer, maxArticles = 10)
 
-		service.getSummary("ACME")
+		service.getSummary(ACME)
 
 		assertEquals(1, summarizer.calls.size)
 		assertEquals(listOf("a2", "a1"), summarizer.calls.single().second.map { it.id.value })
@@ -36,10 +37,10 @@ class SummaryServiceTest {
 	@Test
 	fun `caps article count before summarizing`() = runTest {
 		val articles = (0 until 5).map { article("a$it", daysOld = it.toLong()) }
-		val summarizer = StubSummarizer(stubResponse("ACME", articles.take(2)))
+		val summarizer = StubSummarizer(stubResponse(ACME, articles.take(2)))
 		val service = SummaryService(FakeNewsProvider(articles), summarizer, maxArticles = 2)
 
-		val result = service.getSummary("ACME")
+		val result = service.getSummary(ACME)
 
 		assertEquals(listOf("a0", "a1"), summarizer.calls.single().second.map { it.id.value })
 		assertEquals(listOf("a0", "a1"), result.articles.map { it.id.value })
@@ -47,10 +48,10 @@ class SummaryServiceTest {
 
 	@Test
 	fun `returns a no-news summary without calling the summarizer when there are no articles`() = runTest {
-		val summarizer = StubSummarizer(stubResponse("ACME", emptyList()))
+		val summarizer = StubSummarizer(stubResponse(ACME, emptyList()))
 		val service = SummaryService(FakeNewsProvider(emptyList(), sourceProvider = "finnhub"), summarizer, maxArticles = 10)
 
-		val result = service.getSummary("ACME")
+		val result = service.getSummary(ACME)
 
 		assertTrue(summarizer.calls.isEmpty())
 		assertEquals(Sentiment.NEUTRAL, result.overallSentiment)
@@ -64,10 +65,10 @@ class SummaryServiceTest {
 	@Test
 	fun `overwrites source provider with the news result source`() = runTest {
 		val articles = listOf(article("a1"))
-		val summarizer = StubSummarizer(stubResponse("ACME", articles))
+		val summarizer = StubSummarizer(stubResponse(ACME, articles))
 		val service = SummaryService(FakeNewsProvider(articles, sourceProvider = "alphavantage"), summarizer, maxArticles = 10)
 
-		val result = service.getSummary("ACME")
+		val result = service.getSummary(ACME)
 
 		assertEquals("alphavantage", result.sourceProvider)
 	}
@@ -76,19 +77,20 @@ class SummaryServiceTest {
 		private val articles: List<Article>,
 		private val sourceProvider: String = "finnhub",
 	) : NewsProvider {
-		override suspend fun fetch(ticker: String) = NewsResult(articles, sourceProvider)
+		override suspend fun fetch(ticker: Ticker) = NewsResult(articles, sourceProvider)
 	}
 
 	private class StubSummarizer(private val response: StockSummary) : Summarizer {
-		val calls = mutableListOf<Pair<String, List<Article>>>()
+		val calls = mutableListOf<Pair<Ticker, List<Article>>>()
 
-		override suspend fun summarize(ticker: String, articles: List<Article>): StockSummary {
+		override suspend fun summarize(ticker: Ticker, articles: List<Article>): StockSummary {
 			calls += ticker to articles
 			return response
 		}
 	}
 
 	private companion object {
+		val ACME = Ticker.of("ACME")
 		val BASE_TIME: Instant = Instant.parse("2024-09-10T00:00:00Z")
 
 		fun article(id: String, daysOld: Long = 0) = Article(
@@ -100,7 +102,7 @@ class SummaryServiceTest {
 			publishedAt = BASE_TIME - Duration.ofDays(daysOld),
 		)
 
-		fun stubResponse(ticker: String, articles: List<Article>) = StockSummary(
+		fun stubResponse(ticker: Ticker, articles: List<Article>) = StockSummary(
 			ticker = ticker,
 			overallSentiment = Sentiment.POSITIVE,
 			takeaways = listOf(Takeaway("stub takeaway", articles.map { it.id })),

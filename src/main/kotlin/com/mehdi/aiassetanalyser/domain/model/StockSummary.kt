@@ -1,7 +1,7 @@
 package com.mehdi.aiassetanalyser.domain.model
 
 data class StockSummary(
-	val ticker: String,
+	val ticker: Ticker,
 	val overallSentiment: Sentiment,
 	val takeaways: List<Takeaway>,
 	val riskNote: String,
