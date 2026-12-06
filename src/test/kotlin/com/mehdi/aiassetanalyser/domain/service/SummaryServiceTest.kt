@@ -9,77 +9,72 @@ import com.mehdi.aiassetanalyser.domain.model.Takeaway
 import com.mehdi.aiassetanalyser.domain.model.Ticker
 import com.mehdi.aiassetanalyser.domain.port.NewsProvider
 import com.mehdi.aiassetanalyser.domain.port.Summarizer
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import java.time.Duration
 import java.time.Instant
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class SummaryServiceTest {
+
+	private val newsProvider = mockk<NewsProvider>()
+	private val summarizer = mockk<Summarizer>()
+
+	@BeforeTest
+	fun stubSummarizer() {
+		coEvery { summarizer.summarize(any(), any()) } answers { stubSummary(firstArg(), secondArg()) }
+	}
 
 	@Test
 	fun `deduplicates and orders articles newest first before summarizing`() = runTest {
 		val newest = article("a2", daysOld = 0)
 		val oldest = article("a1", daysOld = 5)
 		val duplicateOfOldest = article("a1", daysOld = 5)
-		val summarizer = StubSummarizer(stubResponse(ACME, listOf(oldest, newest)))
-		val service = SummaryService(FakeNewsProvider(listOf(oldest, newest, duplicateOfOldest)), summarizer, maxArticles = 10)
+		givenNews(oldest, newest, duplicateOfOldest)
 
-		service.getSummary(ACME)
+		service().getSummary(ACME)
 
-		assertEquals(1, summarizer.calls.size)
-		assertEquals(listOf("a2", "a1"), summarizer.calls.single().second.map { it.id.value })
+		coVerify(exactly = 1) { summarizer.summarize(ACME, listOf(newest, oldest)) }
 	}
 
 	@Test
 	fun `caps article count before summarizing`() = runTest {
 		val articles = (0 until 5).map { article("a$it", daysOld = it.toLong()) }
-		val summarizer = StubSummarizer(stubResponse(ACME, articles.take(2)))
-		val service = SummaryService(FakeNewsProvider(articles), summarizer, maxArticles = 2)
+		givenNews(*articles.toTypedArray())
 
-		val result = service.getSummary(ACME)
+		val result = service(maxArticles = 2).getSummary(ACME)
 
-		assertEquals(listOf("a0", "a1"), summarizer.calls.single().second.map { it.id.value })
-		assertEquals(listOf("a0", "a1"), result.articles.map { it.id.value })
+		coVerify(exactly = 1) { summarizer.summarize(ACME, articles.take(2)) }
+		assertEquals(articles.take(2), result.articles)
 	}
 
 	@Test
 	fun `returns the no recent news summary without calling the summarizer when there are no articles`() = runTest {
-		val summarizer = StubSummarizer(stubResponse(ACME, emptyList()))
-		val service = SummaryService(FakeNewsProvider(emptyList(), sourceProvider = "finnhub"), summarizer, maxArticles = 10)
+		givenNews(sourceProvider = "finnhub")
 
-		val result = service.getSummary(ACME)
+		val result = service().getSummary(ACME)
 
-		assertTrue(summarizer.calls.isEmpty())
+		coVerify(exactly = 0) { summarizer.summarize(any(), any()) }
 		assertEquals(StockSummary.noRecentNews(ACME, sourceProvider = "finnhub"), result)
 	}
 
 	@Test
 	fun `overwrites source provider with the news result source`() = runTest {
-		val articles = listOf(article("a1"))
-		val summarizer = StubSummarizer(stubResponse(ACME, articles))
-		val service = SummaryService(FakeNewsProvider(articles, sourceProvider = "alphavantage"), summarizer, maxArticles = 10)
+		givenNews(article("a1"), sourceProvider = "alphavantage")
 
-		val result = service.getSummary(ACME)
+		val result = service().getSummary(ACME)
 
 		assertEquals("alphavantage", result.sourceProvider)
 	}
 
-	private class FakeNewsProvider(
-		private val articles: List<Article>,
-		private val sourceProvider: String = "finnhub",
-	) : NewsProvider {
-		override suspend fun fetch(ticker: Ticker) = NewsResult(articles, sourceProvider)
-	}
+	private fun service(maxArticles: Int = 10) = SummaryService(newsProvider, summarizer, maxArticles)
 
-	private class StubSummarizer(private val response: StockSummary) : Summarizer {
-		val calls = mutableListOf<Pair<Ticker, List<Article>>>()
-
-		override suspend fun summarize(ticker: Ticker, articles: List<Article>): StockSummary {
-			calls += ticker to articles
-			return response
-		}
+	private fun givenNews(vararg articles: Article, sourceProvider: String = "finnhub") {
+		coEvery { newsProvider.fetch(ACME) } returns NewsResult(articles.toList(), sourceProvider)
 	}
 
 	private companion object {
@@ -95,7 +90,8 @@ class SummaryServiceTest {
 			publishedAt = BASE_TIME - Duration.ofDays(daysOld),
 		)
 
-		fun stubResponse(ticker: Ticker, articles: List<Article>) = StockSummary(
+		/** What the stubbed summarizer returns: a summary of exactly the articles it was given. */
+		fun stubSummary(ticker: Ticker, articles: List<Article>) = StockSummary(
 			ticker = ticker,
 			overallSentiment = Sentiment.POSITIVE,
 			takeaways = listOf(Takeaway("stub takeaway", articles.map { it.id })),
