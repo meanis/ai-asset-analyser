@@ -10,7 +10,7 @@ class StockSummaryTest {
 		val summary = StockSummary(
 			ticker = "ACME",
 			overallSentiment = Sentiment.POSITIVE,
-			takeaways = listOf(Takeaway("Strong quarter", listOf("a1"))),
+			takeaways = listOf(Takeaway("Strong quarter", listOf(ArticleId("a1")))),
 			riskNote = "Guidance was not raised.",
 			articles = emptyList(),
 			sourceProvider = "finnhub",

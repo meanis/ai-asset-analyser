@@ -3,7 +3,7 @@ package com.mehdi.aiassetanalyser.domain.model
 import java.time.Instant
 
 data class Article(
-	val id: String,
+	val id: ArticleId,
 	val headline: String,
 	val summary: String,
 	val source: String,

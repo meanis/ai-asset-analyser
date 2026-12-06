@@ -13,7 +13,7 @@ data class StockSummary(
 /** One bullet point of a summary, with the ids of the articles that support it. */
 data class Takeaway(
 	val text: String,
-	val articleIds: List<String>,
+	val articleIds: List<ArticleId>,
 )
 
 enum class Sentiment {

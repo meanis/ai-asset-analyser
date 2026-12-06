@@ -15,7 +15,7 @@ class ArticleExtensionsTest {
 			article("mid", "2024-09-05T00:00:00Z"),
 		)
 
-		assertEquals(listOf("new", "mid", "old"), articles.deduplicateAndOrderByNewest().map { it.id })
+		assertEquals(listOf("new", "mid", "old"), articles.deduplicateAndOrderByNewest().map { it.id.value })
 	}
 
 	@Test
@@ -33,7 +33,7 @@ class ArticleExtensionsTest {
 		val sameTime = "2024-09-10T00:00:00Z"
 		val articles = listOf(article("b", sameTime), article("a", sameTime), article("c", sameTime))
 
-		assertEquals(listOf("b", "a", "c"), articles.deduplicateAndOrderByNewest().map { it.id })
+		assertEquals(listOf("b", "a", "c"), articles.deduplicateAndOrderByNewest().map { it.id.value })
 	}
 
 	@Test
@@ -42,7 +42,7 @@ class ArticleExtensionsTest {
 	}
 
 	private fun article(id: String, publishedAt: String, headline: String = "Headline $id") = Article(
-		id = id,
+		id = ArticleId(id),
 		headline = headline,
 		summary = "Summary",
 		source = "Some Source",

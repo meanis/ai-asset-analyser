@@ -1,6 +1,7 @@
 package com.mehdi.aiassetanalyser.domain.service
 
 import com.mehdi.aiassetanalyser.domain.model.Article
+import com.mehdi.aiassetanalyser.domain.model.ArticleId
 import com.mehdi.aiassetanalyser.domain.model.NewsResult
 import com.mehdi.aiassetanalyser.domain.model.Sentiment
 import com.mehdi.aiassetanalyser.domain.model.StockSummary
@@ -29,7 +30,7 @@ class SummaryServiceTest {
 		service.getSummary("ACME")
 
 		assertEquals(1, summarizer.calls.size)
-		assertEquals(listOf("a2", "a1"), summarizer.calls.single().second.map { it.id })
+		assertEquals(listOf("a2", "a1"), summarizer.calls.single().second.map { it.id.value })
 	}
 
 	@Test
@@ -40,8 +41,8 @@ class SummaryServiceTest {
 
 		val result = service.getSummary("ACME")
 
-		assertEquals(listOf("a0", "a1"), summarizer.calls.single().second.map { it.id })
-		assertEquals(listOf("a0", "a1"), result.articles.map { it.id })
+		assertEquals(listOf("a0", "a1"), summarizer.calls.single().second.map { it.id.value })
+		assertEquals(listOf("a0", "a1"), result.articles.map { it.id.value })
 	}
 
 	@Test
@@ -91,7 +92,7 @@ class SummaryServiceTest {
 		val BASE_TIME: Instant = Instant.parse("2024-09-10T00:00:00Z")
 
 		fun article(id: String, daysOld: Long = 0) = Article(
-			id = id,
+			id = ArticleId(id),
 			headline = "Headline $id",
 			summary = "Summary",
 			source = "Some Source",
