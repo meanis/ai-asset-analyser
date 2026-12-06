@@ -1,4 +1,4 @@
-package com.mehdi.ai_asset_analyser
+package com.mehdi.aiassetanalyser
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
