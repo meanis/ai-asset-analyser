@@ -1,0 +1,34 @@
+package com.mehdi.aiassetanalyser.domain.model
+
+data class StockSummary(
+	val ticker: String,
+	val overallSentiment: Sentiment,
+	val takeaways: List<Takeaway>,
+	val riskNote: String,
+	val articles: List<Article>,
+	val sourceProvider: String,
+	val summaryStatus: SummaryStatus = SummaryStatus.OK,
+)
+
+/** One bullet point of a summary, with the ids of the articles that support it. */
+data class Takeaway(
+	val text: String,
+	val articleIds: List<String>,
+)
+
+enum class Sentiment {
+	POSITIVE,
+	NEGATIVE,
+	NEUTRAL,
+	MIXED,
+
+	/** The summary could not be produced, so no sentiment is known. */
+	UNKNOWN,
+}
+
+enum class SummaryStatus {
+	OK,
+
+	/** The summarizer failed: the articles are real, but there are no takeaways. */
+	DEGRADED,
+}
