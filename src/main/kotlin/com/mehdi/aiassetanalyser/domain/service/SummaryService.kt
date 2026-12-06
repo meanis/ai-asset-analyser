@@ -6,10 +6,6 @@ import com.mehdi.aiassetanalyser.domain.model.deduplicateAndOrderByNewest
 import com.mehdi.aiassetanalyser.domain.port.NewsProvider
 import com.mehdi.aiassetanalyser.domain.port.Summarizer
 
-/**
- * Fetches news for a ticker, removes duplicates and orders it newest first, caps it at
- * [maxArticles], and summarizes it. The summarizer is skipped when there is no news.
- */
 class SummaryService(
 	private val newsProvider: NewsProvider,
 	private val summarizer: Summarizer,

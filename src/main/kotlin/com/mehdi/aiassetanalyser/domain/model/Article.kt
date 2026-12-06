@@ -11,7 +11,6 @@ data class Article(
 	val publishedAt: Instant,
 )
 
-/** Articles fetched for a ticker, tagged with the name of the provider that served them. */
 data class NewsResult(
 	val articles: List<Article>,
 	val sourceProvider: String,

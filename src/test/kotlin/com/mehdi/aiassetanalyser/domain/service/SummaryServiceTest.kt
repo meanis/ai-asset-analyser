@@ -90,7 +90,6 @@ class SummaryServiceTest {
 			publishedAt = BASE_TIME - Duration.ofDays(daysOld),
 		)
 
-		/** What the stubbed summarizer returns: a summary of exactly the articles it was given. */
 		fun stubSummary(ticker: Ticker, articles: List<Article>) = StockSummary(
 			ticker = ticker,
 			overallSentiment = Sentiment.POSITIVE,
