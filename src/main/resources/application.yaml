@@ -8,6 +8,8 @@ app:
     model: ${OPENAI_MODEL:gpt-4o-mini}
   finnhub:
     api-key: ${FINNHUB_API_KEY:}
+    base-url: https://finnhub.io/api/v1
+    timeout: 5s
   alphavantage:
     api-key: ${ALPHAVANTAGE_API_KEY:}
   news:

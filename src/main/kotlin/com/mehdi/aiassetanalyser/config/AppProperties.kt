@@ -19,9 +19,13 @@ data class OpenAiProperties(
 @ConfigurationProperties("app.finnhub")
 data class FinnhubProperties(
 	val apiKey: String,
+	val baseUrl: String,
+	val timeout: Duration,
 ) {
 	init {
 		require(apiKey.isNotBlank()) { "app.finnhub.api-key must be set (env var FINNHUB_API_KEY)" }
+		require(baseUrl.isNotBlank()) { "app.finnhub.base-url must not be blank" }
+		require(timeout.isPositive) { "app.finnhub.timeout must be positive" }
 	}
 }
 
