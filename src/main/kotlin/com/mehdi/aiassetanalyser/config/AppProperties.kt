@@ -9,10 +9,14 @@ import java.time.temporal.ChronoUnit
 data class OpenAiProperties(
 	val apiKey: String,
 	val model: String,
+	val baseUrl: String,
+	val timeout: Duration,
 ) {
 	init {
 		require(apiKey.isNotBlank()) { "app.openai.api-key must be set (env var OPENAI_API_KEY)" }
 		require(model.isNotBlank()) { "app.openai.model must not be blank (env var OPENAI_MODEL)" }
+		require(baseUrl.isNotBlank()) { "app.openai.base-url must not be blank" }
+		require(timeout.isPositive) { "app.openai.timeout must be positive" }
 	}
 }
 

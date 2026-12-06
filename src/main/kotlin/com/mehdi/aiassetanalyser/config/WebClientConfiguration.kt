@@ -2,6 +2,7 @@ package com.mehdi.aiassetanalyser.config
 
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.http.HttpHeaders
 import org.springframework.http.client.reactive.ReactorClientHttpConnector
 import org.springframework.web.reactive.function.client.WebClient
 import reactor.netty.http.client.HttpClient
@@ -16,6 +17,15 @@ class WebClientConfiguration {
 		builder.clone()
 			.baseUrl(properties.baseUrl)
 			.defaultHeader(FINNHUB_TOKEN_HEADER, properties.apiKey)
+			.clientConnector(connectorWithTimeout(properties.timeout))
+			.build()
+
+	@Bean
+	@OpenAiWebClient
+	fun openAiWebClient(builder: WebClient.Builder, properties: OpenAiProperties): WebClient =
+		builder.clone()
+			.baseUrl(properties.baseUrl)
+			.defaultHeaders { it.setBearerAuth(properties.apiKey) }
 			.clientConnector(connectorWithTimeout(properties.timeout))
 			.build()
 

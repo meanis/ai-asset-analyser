@@ -20,6 +20,16 @@ data class StockSummary(
 			sourceProvider = sourceProvider,
 			summaryStatus = SummaryStatus.OK,
 		)
+
+		fun degraded(ticker: Ticker, articles: List<Article>, sourceProvider: String) = StockSummary(
+			ticker = ticker,
+			overallSentiment = Sentiment.UNKNOWN,
+			takeaways = emptyList(),
+			riskNote = "Summary unavailable; showing headlines only.",
+			articles = articles,
+			sourceProvider = sourceProvider,
+			summaryStatus = SummaryStatus.DEGRADED,
+		)
 	}
 }
 

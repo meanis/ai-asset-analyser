@@ -8,8 +8,10 @@ class AppPropertiesTest {
 
 	@Test
 	fun `rejects invalid values`() {
-		assertFailsWith<IllegalArgumentException> { OpenAiProperties(apiKey = "", model = "gpt-4o-mini") }
-		assertFailsWith<IllegalArgumentException> { OpenAiProperties(apiKey = "key", model = "") }
+		assertFailsWith<IllegalArgumentException> { OpenAiProperties("", "gpt-4o-mini", OPENAI_URL, FIVE_SECONDS) }
+		assertFailsWith<IllegalArgumentException> { OpenAiProperties("key", "", OPENAI_URL, FIVE_SECONDS) }
+		assertFailsWith<IllegalArgumentException> { OpenAiProperties("key", "gpt-4o-mini", "", FIVE_SECONDS) }
+		assertFailsWith<IllegalArgumentException> { OpenAiProperties("key", "gpt-4o-mini", OPENAI_URL, Duration.ZERO) }
 		assertFailsWith<IllegalArgumentException> { FinnhubProperties(apiKey = "", baseUrl = FINNHUB_URL, timeout = FIVE_SECONDS) }
 		assertFailsWith<IllegalArgumentException> { FinnhubProperties(apiKey = "key", baseUrl = "", timeout = FIVE_SECONDS) }
 		assertFailsWith<IllegalArgumentException> { FinnhubProperties(apiKey = "key", baseUrl = FINNHUB_URL, timeout = Duration.ZERO) }
@@ -20,6 +22,7 @@ class AppPropertiesTest {
 	}
 
 	private companion object {
+		const val OPENAI_URL = "https://api.openai.com/v1"
 		const val FINNHUB_URL = "https://finnhub.io/api/v1"
 		val FIVE_SECONDS: Duration = Duration.ofSeconds(5)
 	}

@@ -6,6 +6,8 @@ app:
   openai:
     api-key: ${OPENAI_API_KEY:}
     model: ${OPENAI_MODEL:gpt-4o-mini}
+    base-url: https://api.openai.com/v1
+    timeout: 30s
   finnhub:
     api-key: ${FINNHUB_API_KEY:}
     base-url: https://finnhub.io/api/v1
