@@ -5,7 +5,6 @@ import com.mehdi.aiassetanalyser.domain.model.ArticleId
 import com.mehdi.aiassetanalyser.domain.model.NewsResult
 import com.mehdi.aiassetanalyser.domain.model.Sentiment
 import com.mehdi.aiassetanalyser.domain.model.StockSummary
-import com.mehdi.aiassetanalyser.domain.model.SummaryStatus
 import com.mehdi.aiassetanalyser.domain.model.Takeaway
 import com.mehdi.aiassetanalyser.domain.model.Ticker
 import com.mehdi.aiassetanalyser.domain.port.NewsProvider
@@ -14,7 +13,6 @@ import kotlinx.coroutines.test.runTest
 import java.time.Duration
 import java.time.Instant
 import kotlin.test.Test
-import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -47,19 +45,14 @@ class SummaryServiceTest {
 	}
 
 	@Test
-	fun `returns a no-news summary without calling the summarizer when there are no articles`() = runTest {
+	fun `returns the no recent news summary without calling the summarizer when there are no articles`() = runTest {
 		val summarizer = StubSummarizer(stubResponse(ACME, emptyList()))
 		val service = SummaryService(FakeNewsProvider(emptyList(), sourceProvider = "finnhub"), summarizer, maxArticles = 10)
 
 		val result = service.getSummary(ACME)
 
 		assertTrue(summarizer.calls.isEmpty())
-		assertEquals(Sentiment.NEUTRAL, result.overallSentiment)
-		assertTrue(result.takeaways.isEmpty())
-		assertTrue(result.articles.isEmpty())
-		assertEquals(SummaryStatus.OK, result.summaryStatus)
-		assertEquals("finnhub", result.sourceProvider)
-		assertContains(result.riskNote, "ACME")
+		assertEquals(StockSummary.noRecentNews(ACME, sourceProvider = "finnhub"), result)
 	}
 
 	@Test

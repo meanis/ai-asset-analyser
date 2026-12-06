@@ -1,8 +1,6 @@
 package com.mehdi.aiassetanalyser.domain.service
 
-import com.mehdi.aiassetanalyser.domain.model.Sentiment
 import com.mehdi.aiassetanalyser.domain.model.StockSummary
-import com.mehdi.aiassetanalyser.domain.model.SummaryStatus
 import com.mehdi.aiassetanalyser.domain.model.Ticker
 import com.mehdi.aiassetanalyser.domain.model.deduplicateAndOrderByNewest
 import com.mehdi.aiassetanalyser.domain.port.NewsProvider
@@ -23,15 +21,7 @@ class SummaryService(
 		val articles = news.articles.deduplicateAndOrderByNewest().take(maxArticles)
 
 		if (articles.isEmpty()) {
-			return StockSummary(
-				ticker = ticker,
-				overallSentiment = Sentiment.NEUTRAL,
-				takeaways = emptyList(),
-				riskNote = "No recent news found for ${ticker.value}.",
-				articles = emptyList(),
-				sourceProvider = news.sourceProvider,
-				summaryStatus = SummaryStatus.OK,
-			)
+			return StockSummary.noRecentNews(ticker, news.sourceProvider)
 		}
 
 		return summarizer.summarize(ticker, articles)
