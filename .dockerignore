@@ -1,0 +1,9 @@
+.env
+.git
+.gradle
+.idea
+.kotlin
+build
+*.iml
+.DS_Store
+HELP.md
