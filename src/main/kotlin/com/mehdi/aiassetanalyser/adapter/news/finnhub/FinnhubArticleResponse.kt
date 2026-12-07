@@ -1,12 +1,10 @@
 package com.mehdi.aiassetanalyser.adapter.news.finnhub
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.mehdi.aiassetanalyser.domain.model.Article
 import com.mehdi.aiassetanalyser.domain.model.ArticleId
 import java.time.DateTimeException
 import java.time.Instant
 
-@JsonIgnoreProperties(ignoreUnknown = true)
 internal data class FinnhubArticleResponse(
 	val id: Long?,
 	val headline: String?,
