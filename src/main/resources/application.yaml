@@ -1,6 +1,9 @@
 spring:
   application:
     name: ai-asset-analyser
+  webflux:
+    problemdetails:
+      enabled: true
 
 app:
   openai:
