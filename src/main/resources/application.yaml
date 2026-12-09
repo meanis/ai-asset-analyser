@@ -17,6 +17,8 @@ app:
     timeout: 5s
   alphavantage:
     api-key: ${ALPHAVANTAGE_API_KEY:}
+    base-url: https://www.alphavantage.co
+    timeout: 5s
   news:
     lookback-days: ${NEWS_LOOKBACK_DAYS:7}
     max-articles: ${MAX_ARTICLES:10}

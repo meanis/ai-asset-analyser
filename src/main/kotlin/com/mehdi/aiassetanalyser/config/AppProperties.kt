@@ -36,7 +36,14 @@ data class FinnhubProperties(
 @ConfigurationProperties("app.alphavantage")
 data class AlphaVantageProperties(
 	val apiKey: String?,
+	val baseUrl: String,
+	val timeout: Duration,
 ) {
+	init {
+		require(baseUrl.isNotBlank()) { "app.alphavantage.base-url must not be blank" }
+		require(timeout.isPositive) { "app.alphavantage.timeout must be positive" }
+	}
+
 	val enabled: Boolean
 		get() = !apiKey.isNullOrBlank()
 }
