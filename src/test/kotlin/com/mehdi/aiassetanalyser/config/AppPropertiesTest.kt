@@ -19,8 +19,6 @@ class AppPropertiesTest {
 		assertFailsWith<IllegalArgumentException> { AlphaVantageProperties(apiKey = null, baseUrl = ALPHAVANTAGE_URL, timeout = Duration.ZERO) }
 		assertFailsWith<IllegalArgumentException> { NewsProperties(lookbackDays = 0, maxArticles = 10) }
 		assertFailsWith<IllegalArgumentException> { NewsProperties(lookbackDays = 7, maxArticles = 0) }
-		assertFailsWith<IllegalArgumentException> { SummaryCacheProperties(ttl = Duration.ofSeconds(-1), maxEntries = 256) }
-		assertFailsWith<IllegalArgumentException> { SummaryCacheProperties(ttl = Duration.ZERO, maxEntries = 0) }
 	}
 
 	private companion object {

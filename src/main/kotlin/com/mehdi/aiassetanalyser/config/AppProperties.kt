@@ -1,9 +1,7 @@
 package com.mehdi.aiassetanalyser.config
 
 import org.springframework.boot.context.properties.ConfigurationProperties
-import org.springframework.boot.convert.DurationUnit
 import java.time.Duration
-import java.time.temporal.ChronoUnit
 
 @ConfigurationProperties("app.openai")
 data class OpenAiProperties(
@@ -57,18 +55,4 @@ data class NewsProperties(
 		require(lookbackDays > 0) { "app.news.lookback-days must be positive (env var NEWS_LOOKBACK_DAYS)" }
 		require(maxArticles > 0) { "app.news.max-articles must be positive (env var MAX_ARTICLES)" }
 	}
-}
-
-@ConfigurationProperties("app.summary-cache")
-data class SummaryCacheProperties(
-	@DurationUnit(ChronoUnit.SECONDS) val ttl: Duration,
-	val maxEntries: Int,
-) {
-	init {
-		require(!ttl.isNegative) { "app.summary-cache.ttl must not be negative (env var SUMMARY_CACHE_TTL_SECONDS)" }
-		require(maxEntries > 0) { "app.summary-cache.max-entries must be positive (env var SUMMARY_CACHE_MAX_ENTRIES)" }
-	}
-
-	val enabled: Boolean
-		get() = !ttl.isZero
 }

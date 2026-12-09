@@ -22,6 +22,3 @@ app:
   news:
     lookback-days: ${NEWS_LOOKBACK_DAYS:7}
     max-articles: ${MAX_ARTICLES:10}
-  summary-cache:
-    ttl: ${SUMMARY_CACHE_TTL_SECONDS:900}
-    max-entries: ${SUMMARY_CACHE_MAX_ENTRIES:256}
