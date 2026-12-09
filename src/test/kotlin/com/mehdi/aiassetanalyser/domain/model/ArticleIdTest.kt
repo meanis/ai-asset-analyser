@@ -1,5 +1,7 @@
 package com.mehdi.aiassetanalyser.domain.model
 
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -13,9 +15,9 @@ class ArticleIdTest {
 		assertNotEquals(ArticleId("a1"), ArticleId("a2"))
 	}
 
-	@Test
-	fun `rejects a blank value`() {
-		assertFailsWith<IllegalArgumentException> { ArticleId("") }
-		assertFailsWith<IllegalArgumentException> { ArticleId("   ") }
+	@ParameterizedTest
+	@ValueSource(strings = ["", "   ", "\t"])
+	fun `rejects a blank value`(value: String) {
+		assertFailsWith<IllegalArgumentException> { ArticleId(value) }
 	}
 }

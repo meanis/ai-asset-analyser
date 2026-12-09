@@ -3,6 +3,9 @@ package com.mehdi.aiassetanalyser.config
 import com.mehdi.aiassetanalyser.adapter.news.alphavantage.AlphaVantageNewsProvider
 import com.mehdi.aiassetanalyser.adapter.news.finnhub.FinnhubNewsProvider
 import io.mockk.mockk
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.NullAndEmptySource
+import org.junit.jupiter.params.provider.ValueSource
 import java.time.Duration
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -17,14 +20,11 @@ class ServiceConfigurationTest {
 		assertEquals(listOf(finnhub, alphaVantage), newsProviderAggregator(alphaVantageKey = "av-key").providers)
 	}
 
-	@Test
-	fun `leaves Alpha Vantage out when its API key is unset`() {
-		assertEquals(listOf(finnhub), newsProviderAggregator(alphaVantageKey = null).providers)
-	}
-
-	@Test
-	fun `leaves Alpha Vantage out when its API key is blank`() {
-		assertEquals(listOf(finnhub), newsProviderAggregator(alphaVantageKey = " ").providers)
+	@ParameterizedTest
+	@NullAndEmptySource
+	@ValueSource(strings = [" "])
+	fun `leaves Alpha Vantage out when its API key is unset or blank`(alphaVantageKey: String?) {
+		assertEquals(listOf(finnhub), newsProviderAggregator(alphaVantageKey).providers)
 	}
 
 	private fun newsProviderAggregator(alphaVantageKey: String?) = ServiceConfiguration().newsProviderAggregator(
