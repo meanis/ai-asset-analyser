@@ -32,6 +32,10 @@ class AlphaVantageNewsProvider(
 			.retrieve()
 			.awaitBodyOrNull<AlphaVantageNewsResponse>()
 
+		// TODO: Alpha Vantage reports rate limits and errors as HTTP 200 with an "Information", "Note" or
+		//  "Error Message" body and no "feed", which ends up here as an empty result. Map those fields in
+		//  AlphaVantageNewsResponse and throw when "feed" is missing and one is set (without echoing the body),
+		//  so FallbackNewsAggregator treats it as a failure. Add fixtures and adapter tests for each case.
 		return NewsResult(response?.feed.orEmpty().mapNotNull { it.toArticleOrNull() }, SOURCE_PROVIDER)
 	}
 

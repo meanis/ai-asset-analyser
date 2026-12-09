@@ -36,6 +36,7 @@ Hexagonal, under `src/main/kotlin/com/mehdi/aiassetanalyser`:
 
 - `domain/model`, `domain/port`, `domain/service`: no Spring imports; domain services are created as beans in `config`
 - `adapter/<category>/<provider>` (e.g. `adapter/news/...`): one package per external service implementing a domain port
+- `adapter/newsaggregator/<strategy>` (e.g. `adapter/newsaggregator/fallback`): implementations of the `NewsProviderAggregator` port, which combine several news providers into one
 - `api`: REST controllers and response DTOs
 - `config`: `@ConfigurationProperties` and bean wiring
 
@@ -53,7 +54,6 @@ Dependencies point inward: `domain` imports nothing from `adapter`, `api` or `co
 
 ### Adapters
 
-- Adapters are `@Component`s
 - One `WebClient` bean per external API with its own qualifier annotation
 - Adapter DTOs are `internal`, with nested classes for sub-objects
 
