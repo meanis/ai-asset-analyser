@@ -82,6 +82,7 @@ Dependencies point inward: `domain` imports nothing from `adapter`, `api` or `co
 
 - Every behaviour change comes with tests covering it
 - `kotlin.test` assertions
+- Prefer parameterised tests over single-case tests where possible: cases of the same behaviour that differ only in their input go in one `@ParameterizedTest`, not in separate tests or several assertions in one test
 - Adapter unit tests stub HTTP with a MockK `ExchangeFunction` on `WebClient.builder()`
 - Integration tests use `@SpringBootTest(webEnvironment = RANDOM_PORT)` with Reactor Netty stub servers and `@DynamicPropertySource`
 - JSON fixtures live in `src/test/resources/fixtures/<provider>/`
