@@ -1,11 +1,11 @@
-# AGENTS.md
+# AI Asset Analyser
 
 AI summaries of recent stock news: articles from news providers, summarized by an AI with grounding checks.
 
 ## Stack
 
-- **Language and runtime:** Kotlin 2.4 on Java 25
-- **Framework:** Spring Boot 4.2 (Spring Framework 7)
+- **Language and runtime:** Kotlin 2 on Java 25
+- **Framework:** Spring Boot 4 (Spring Framework 7)
 - **Web:** WebFlux on Reactor Netty; `WebClient` for outbound HTTP
 - **Concurrency:** Kotlin coroutines (`suspend` controllers and ports, `awaitBody*` on `WebClient`)
 - **Serialization:** Jackson 3
@@ -21,6 +21,8 @@ Hexagonal, under `src/main/kotlin/com/mehdi/aiassetanalyser`:
 - `adapter/<category>/<provider>` (e.g. `adapter/news/...`): one package per external service implementing a domain port
 - `api`: REST controllers and response DTOs
 - `config`: `@ConfigurationProperties` and bean wiring
+
+Dependencies point inward: `domain` imports nothing from `adapter`, `api` or `config`; `adapter` and `api` may use `domain` and `config` but never each other.
 
 ## Conventions
 
@@ -52,6 +54,7 @@ Hexagonal, under `src/main/kotlin/com/mehdi/aiassetanalyser`:
 
 ## Tests
 
+- Every behaviour change comes with tests covering it
 - `kotlin.test` assertions
 - Adapter unit tests stub HTTP with a MockK `ExchangeFunction` on `WebClient.builder()`
 - Integration tests use `@SpringBootTest(webEnvironment = RANDOM_PORT)` with Reactor Netty stub servers and `@DynamicPropertySource`
@@ -70,5 +73,6 @@ Hexagonal, under `src/main/kotlin/com/mehdi/aiassetanalyser`:
 ## Workflow
 
 - Run `./gradlew build` (compiles and runs all tests) and make sure it passes before reporting work as done
+- Commit messages: one imperative, sentence-case subject line with no prefix or trailing period, e.g. `Add the Alpha Vantage news adapter`
 - Leave changes uncommitted until the owner has reviewed them and says to commit
 - Never push unless asked
