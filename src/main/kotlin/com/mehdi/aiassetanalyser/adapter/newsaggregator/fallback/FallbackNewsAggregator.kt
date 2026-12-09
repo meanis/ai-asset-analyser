@@ -19,7 +19,7 @@ class FallbackNewsAggregator(override val providers: List<NewsProvider>) : NewsP
 
 	override suspend fun fetch(ticker: Ticker): NewsResult {
 		var lastEmpty: NewsResult? = null
-		var lastFailure: Exception? = null
+		val failures = mutableListOf<Exception>()
 		for (provider in providers) {
 			try {
 				val result = provider.fetch(ticker)
@@ -29,11 +29,10 @@ class FallbackNewsAggregator(override val providers: List<NewsProvider>) : NewsP
 				throw e
 			} catch (e: Exception) {
 				log.warn("News provider {} failed for ticker {}: {}", provider.javaClass.simpleName, ticker.value, e.toString())
-				lastFailure?.let(e::addSuppressed)
-				lastFailure = e
+				failures += e
 			}
 		}
-		return lastEmpty ?: throw checkNotNull(lastFailure)
+		return lastEmpty ?: throw failures.last().apply { failures.dropLast(1).forEach(::addSuppressed) }
 	}
 
 	private companion object {

@@ -7,7 +7,7 @@ import com.mehdi.aiassetanalyser.domain.model.Sentiment
 import com.mehdi.aiassetanalyser.domain.model.StockSummary
 import com.mehdi.aiassetanalyser.domain.model.Takeaway
 import com.mehdi.aiassetanalyser.domain.model.Ticker
-import com.mehdi.aiassetanalyser.domain.port.NewsProvider
+import com.mehdi.aiassetanalyser.domain.port.NewsProviderAggregator
 import com.mehdi.aiassetanalyser.domain.port.Summarizer
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -21,7 +21,7 @@ import kotlin.test.assertEquals
 
 class SummaryServiceTest {
 
-	private val newsProvider = mockk<NewsProvider>()
+	private val newsAggregator = mockk<NewsProviderAggregator>()
 	private val summarizer = mockk<Summarizer>()
 
 	@BeforeTest
@@ -71,10 +71,10 @@ class SummaryServiceTest {
 		assertEquals("alphavantage", result.sourceProvider)
 	}
 
-	private fun service(maxArticles: Int = 10) = SummaryService(newsProvider, summarizer, maxArticles)
+	private fun service(maxArticles: Int = 10) = SummaryService(newsAggregator, summarizer, maxArticles)
 
 	private fun givenNews(vararg articles: Article, sourceProvider: String = "finnhub") {
-		coEvery { newsProvider.fetch(ACME) } returns NewsResult(articles.toList(), sourceProvider)
+		coEvery { newsAggregator.fetch(ACME) } returns NewsResult(articles.toList(), sourceProvider)
 	}
 
 	private companion object {

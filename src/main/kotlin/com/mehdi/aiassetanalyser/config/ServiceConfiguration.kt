@@ -21,6 +21,6 @@ class ServiceConfiguration {
 		FallbackNewsAggregator(listOfNotNull(finnhub, alphaVantage.takeIf { alphaVantageProperties.enabled }))
 
 	@Bean
-	fun summaryService(newsProvider: NewsProviderAggregator, summarizer: Summarizer, newsProperties: NewsProperties) =
-		SummaryService(newsProvider, summarizer, newsProperties.maxArticles)
+	fun summaryService(newsAggregator: NewsProviderAggregator, summarizer: Summarizer, newsProperties: NewsProperties) =
+		SummaryService(newsAggregator, summarizer, newsProperties.maxArticles)
 }

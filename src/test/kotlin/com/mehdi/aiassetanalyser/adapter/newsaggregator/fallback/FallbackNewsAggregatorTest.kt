@@ -97,8 +97,7 @@ class FallbackNewsAggregatorTest {
 		}
 
 		assertEquals("tertiary down", error.message)
-		assertEquals(listOf("secondary down"), error.suppressed.map { it.message })
-		assertEquals(listOf("primary down"), error.suppressed.single().suppressed.map { it.message })
+		assertEquals(listOf("primary down", "secondary down"), error.suppressed.map { it.message })
 	}
 
 	@Test
